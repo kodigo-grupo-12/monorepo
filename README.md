@@ -154,3 +154,8 @@ make/           recetas del Makefile (doctor, dev, mobile, quality)
 docs/           ADRs y guías para agentes
 GLOSSARY.md     glosario del dominio
 ```
+
+
+## Entrega: API y skills de agente
+
+Además de la app, este monorepo lleva la entrega del módulo de agentes: la API REST con FastAPI en `services/api/` (expone el libro de transacciones de Firestore), las skills del agente en `.github/skills/` y la [nota técnica de la entrega](NOTA-TECNICA.md) con la descripción de la API, la skill y la evidencia del uso de IA.
