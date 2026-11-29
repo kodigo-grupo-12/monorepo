@@ -4,6 +4,11 @@
 // conversación completa en cada generateContent y devuelve los functionCalls
 // como llamadas de herramienta: el bucle lo hace el orquestador, no el modo
 // automático del SDK. No inicializa App Check: queda fuera solo del MVP.
+// Dos exigencias de los modelos Gemini 3 que la API rechaza con 400:
+// - los functionResponse van con rol 'user' (el rol 'function' ya no se
+//   acepta: «Role 'function' is not supported»);
+// - cada functionCall devuelto en el historial lleva su thoughtSignature
+//   («Function call is missing a thought_signature»).
 import {
   getAI,
   getGenerativeModel,
@@ -33,7 +38,7 @@ function contenidoDe(mensajes: MensajeAgente[]): Content[] {
     }
     if (mensaje.rol === 'herramienta') {
       return {
-        role: 'function',
+        role: 'user',
         parts: mensaje.resultados.map((resultado) => ({
           type: 'functionResponse' as const,
           functionResponse: {
@@ -49,13 +54,18 @@ function contenidoDe(mensajes: MensajeAgente[]): Content[] {
     }
     return {
       role: 'model',
+      // thoughtSignature no está en los tipos públicos del SDK, pero el SDK
+      // la manda tal cual al servidor.
       parts: mensaje.llamadas.map((llamada) => ({
         type: 'functionCall' as const,
         functionCall: { id: llamada.id, name: llamada.nombre, args: llamada.argumentos },
+        ...(llamada.firma ? { thoughtSignature: llamada.firma } : {}),
       })),
     };
   });
 }
+
+type ParteCruda = { functionCall?: { id?: string; name: string; args?: object }; thoughtSignature?: string };
 
 export function crearModeloFirebaseAI(): ModeloAgente {
   const ai = getAI(firebase, { backend: new GoogleAIBackend() });
@@ -67,14 +77,17 @@ export function crearModeloFirebaseAI(): ModeloAgente {
         systemInstruction: instrucciones,
         tools: [{ functionDeclarations: herramientas as unknown as FunctionDeclaration[] }],
       });
-      const llamadas = r.response.functionCalls() ?? [];
+      // Se leen las partes crudas y no functionCalls(), que pierde la firma.
+      const partes = (r.response.candidates?.[0]?.content?.parts ?? []) as ParteCruda[];
+      const llamadas = partes.filter((parte) => parte.functionCall);
       if (llamadas.length > 0) {
         return {
           tipo: 'herramientas',
-          llamadas: llamadas.map((llamada) => ({
-            id: llamada.id,
-            nombre: llamada.name,
-            argumentos: (llamada.args ?? {}) as Record<string, unknown>,
+          llamadas: llamadas.map(({ functionCall, thoughtSignature }) => ({
+            id: functionCall!.id,
+            nombre: functionCall!.name,
+            argumentos: (functionCall!.args ?? {}) as Record<string, unknown>,
+            ...(thoughtSignature ? { firma: thoughtSignature } : {}),
           })),
         };
       }
