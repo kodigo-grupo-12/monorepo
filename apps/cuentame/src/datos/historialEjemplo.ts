@@ -82,6 +82,33 @@ export interface SemillaTransaccion {
   nota: string;
   categoria_id: string;
   cartera_id: string;
+  // Solo las del amarre de compromisos (spec #130): el origen de un
+  // préstamo y sus abonos llevan compromiso_id, rol y neutral.
+  compromiso_id?: string;
+  rol?: 'origen' | 'abono';
+  neutral?: boolean;
+}
+
+export interface SemillaCompromiso {
+  id: string;
+  uid: string;
+  direccion: 'me_deben' | 'debo';
+  naturaleza: 'dinero' | 'compra';
+  contraparte: string;
+  monto: number;
+  fecha: string;
+  vence?: string;
+  plan?: {
+    modo: 'fijo' | 'variable';
+    cuota?: number;
+    numero_cuotas: number;
+    dia: number;
+    primera: string;
+  };
+  precio_contado?: number;
+  categoria_id?: string;
+  cartera_id?: string;
+  nota?: string;
 }
 
 export interface CategoriaReferencia {
@@ -121,6 +148,16 @@ function rangoDeFechas(hoy: string): string[] {
   return fechas;
 }
 
+function fechaHace(hoy: string, dias: number): string {
+  const [anho, mes, dia] = hoy.split('-').map(Number);
+  return new Date(Date.UTC(anho, mes - 1, dia) - dias * 86400_000).toISOString().slice(0, 10);
+}
+
+function mesDesplazado(hoy: string, delta: number): string {
+  const [anho, mes] = hoy.split('-').map(Number);
+  return new Date(Date.UTC(anho, mes - 1 + delta, 1)).toISOString().slice(0, 7);
+}
+
 function diaPico(hoy: string): string {
   const [anho, mes] = hoy.split('-').map(Number);
   return new Date(Date.UTC(anho, mes - 1 - 3, 15)).toISOString().slice(0, 10);
@@ -138,7 +175,11 @@ export function generarHistorialEjemplo({
   uid: string;
   hoy: string;
   categorias: CategoriaReferencia[];
-}): { carteras: SemillaCartera[]; transacciones: SemillaTransaccion[] } {
+}): {
+  carteras: SemillaCartera[];
+  transacciones: SemillaTransaccion[];
+  compromisos: SemillaCompromiso[];
+} {
   const nombresNecesarios = [
     ...Object.keys(TOPES_GASTO),
     'Salario',
@@ -288,5 +329,127 @@ export function generarHistorialEjemplo({
     saldo += enCentavos(mayor.monto);
   }
 
-  return { carteras, transacciones };
+  // Tres compromisos de ejemplo (spec #130) para que «Deudas y préstamos»
+  // tenga algo que mostrar desde la primera siembra. Fechas relativas a hoy,
+  // montos fijos y todo en Banco o Tarjeta: no tocan el cierre de efectivo
+  // de arriba ni consumen el PRNG, así el resto del historial no se mueve.
+  // Los montos van en dólares (el generador divide entre 100 igual que arriba).
+  const compromisos: SemillaCompromiso[] = [
+    {
+      id: `compromiso-${uid}-001`,
+      uid,
+      direccion: 'me_deben',
+      naturaleza: 'dinero',
+      contraparte: 'Diego',
+      monto: 120,
+      fecha: fechaHace(hoy, 47),
+      plan: { modo: 'fijo', cuota: 30, numero_cuotas: 4, dia: 5, primera: mesDesplazado(hoy, -1) },
+      nota: 'Prestado en efectivo para la moto',
+    },
+    {
+      id: `compromiso-${uid}-002`,
+      uid,
+      direccion: 'debo',
+      naturaleza: 'compra',
+      contraparte: 'Tienda El Roble',
+      monto: 480,
+      fecha: fechaHace(hoy, 20),
+      plan: { modo: 'fijo', cuota: 40, numero_cuotas: 12, dia: 15, primera: mesDesplazado(hoy, 0) },
+      precio_contado: 540,
+      categoria_id: idDe('Compras').id,
+      cartera_id: `tarjeta-${uid}`,
+      nota: 'Cel nuevo a 12 cuotas',
+    },
+    {
+      id: `compromiso-${uid}-003`,
+      uid,
+      direccion: 'debo',
+      naturaleza: 'dinero',
+      contraparte: 'Brenda',
+      monto: 75,
+      fecha: fechaHace(hoy, 12),
+      vence: fechaHace(hoy, -18),
+      nota: 'Me prestó para la matrícula',
+    },
+  ];
+
+  // El origen de cada préstamo de dinero y los abonos ya cobrados o pagados
+  // van como transacciones amarradas (rol y neutral), con el mismo esquema
+  // que escribe armarBatchCompromiso y datosDeAbono. El de compra (cuotas
+  // del cel) se sembró sin origen: su abono sí es gasto de verdad y va con
+  // categoría, tal como lo escribe datosDeAbono.
+  const amarrada = (
+    compromisoId: string,
+    rol: 'origen' | 'abono',
+    tipo: 'gasto' | 'ingreso',
+    monto: number,
+    fecha: string,
+    carteraId: string,
+    nota: string,
+    categoriaId?: string,
+  ) => {
+    consecutivo += 1;
+    transacciones.push({
+      id: `semilla-${uid}-${String(consecutivo).padStart(3, '0')}`,
+      uid,
+      tipo,
+      monto,
+      fecha,
+      nota,
+      categoria_id: categoriaId ?? '',
+      cartera_id: carteraId,
+      compromiso_id: compromisoId,
+      rol,
+      neutral: categoriaId === undefined,
+    });
+  };
+
+  amarrada(
+    `compromiso-${uid}-001`,
+    'origen',
+    'gasto',
+    120,
+    fechaHace(hoy, 47),
+    `banco-${uid}`,
+    'Préstamo a Diego',
+  );
+  amarrada(
+    `compromiso-${uid}-001`,
+    'abono',
+    'ingreso',
+    30,
+    `${mesDesplazado(hoy, -1)}-05`,
+    `banco-${uid}`,
+    'Cobro de Diego',
+  );
+  amarrada(
+    `compromiso-${uid}-001`,
+    'abono',
+    'ingreso',
+    30,
+    fechaHace(hoy, 1),
+    `banco-${uid}`,
+    'Cobro de Diego',
+  );
+  amarrada(
+    `compromiso-${uid}-002`,
+    'abono',
+    'gasto',
+    40,
+    fechaHace(hoy, 14),
+    `tarjeta-${uid}`,
+    'Pago a Tienda El Roble',
+    idDe('Compras').id,
+  );
+  amarrada(
+    `compromiso-${uid}-003`,
+    'origen',
+    'ingreso',
+    75,
+    fechaHace(hoy, 12),
+    `banco-${uid}`,
+    'Préstamo de Brenda',
+  );
+
+  return { carteras, transacciones, compromisos };
 }
