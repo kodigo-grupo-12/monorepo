@@ -1,8 +1,8 @@
 # Skills del agente
 
-Estas skills viven en la máquina de desarrollo en `~/.agents/skills/<nombre>/SKILL.md` y son de invocación manual: se llaman por su slash command o el agente lee el `SKILL.md`. Aquí están guardadas en el repositorio para que cualquier agente (Cursor, Antigravity, Claude Code y otros) las descubra y para documentar la entrega.
+Estas skills viven en la máquina de desarrollo en `~/.agents/skills/<nombre>/SKILL.md` y son de invocación manual: se llaman por su slash command o el agente lee el `SKILL.md` (traen `disable-model-invocation`, así que el prompt las nombra de forma explícita). Aquí están guardadas en el repositorio para que cualquier agente las descubra y para documentar la entrega.
 
-Origen: se copian de `robert-flo/pj-template` (`.agents/skills/`), el repositorio que siembra las skills de Matt Pocock que usa el equipo.
+Origen: se copian del fork `robert-flo/skills` (fork del conjunto de skills de Matt Pocock), instaladas en la máquina de desarrollo en `~/.agents/skills/`.
 
 | Skill | Qué hace | Uso en este proyecto |
 | :--- | :--- | :--- |
