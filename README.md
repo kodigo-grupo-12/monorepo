@@ -21,7 +21,7 @@
 	<a href="https://github.com/kodigo-grupo-12/monorepo/issues">Issues</a>
 </p>
 
-![Video promocional de Cuéntame (30 segundos)](https://raw.githubusercontent.com/kodigo-grupo-12/.github/main/Assets/video-promo/cuentame-promo-30s-1080p.mp4)
+![Video promocional de Cuéntame (30 segundos)](assets/video-promo/cuentame-promo-30s-1080p.mp4)
 
 ## Empezar
 
