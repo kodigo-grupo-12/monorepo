@@ -8,6 +8,9 @@ export interface LlamadaHerramienta {
   id?: string;
   nombre: string;
   argumentos: Record<string, unknown>;
+  // thoughtSignature opaca que Gemini 3 pone en la parte functionCall. Hay
+  // que devolverla tal cual en el turno siguiente o la API responde 400.
+  firma?: string;
 }
 
 export type MensajeAgente =
