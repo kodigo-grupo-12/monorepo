@@ -11,6 +11,7 @@ import {
 
 import {
   COLECCION_CARTERAS,
+  COLECCION_COMPROMISOS,
   COLECCION_TRANSACCIONES,
   consultaCarterasPorDuenio,
   consultaCategoriasGlobales,
@@ -63,7 +64,7 @@ export async function sembrarArranque(
   if (opcion === 'cero') {
     lote.set(doc(db, COLECCION_CARTERAS, `efectivo-${uid}`), { uid, nombre: 'Efectivo' });
   } else {
-    const { carteras, transacciones } = generarHistorialEjemplo({
+    const { carteras, transacciones, compromisos } = generarHistorialEjemplo({
       uid,
       hoy: hoyEnElSalvador(),
       categorias,
@@ -83,6 +84,27 @@ export async function sembrarArranque(
         nota: transaccion.nota,
         categoria_id: transaccion.categoria_id,
         cartera_id: transaccion.cartera_id,
+        // Los amarradas de compromisos (spec #130) llevan además su id, rol
+        // y el marcado de neutral: sin eso el detalle no suma los abonos.
+        ...(transaccion.compromiso_id ? { compromiso_id: transaccion.compromiso_id } : {}),
+        ...(transaccion.rol ? { rol: transaccion.rol } : {}),
+        ...(transaccion.neutral ? { neutral: true } : {}),
+      });
+    }
+    for (const compromiso of compromisos) {
+      lote.set(doc(db, COLECCION_COMPROMISOS, compromiso.id), {
+        uid: compromiso.uid,
+        direccion: compromiso.direccion,
+        naturaleza: compromiso.naturaleza,
+        contraparte: compromiso.contraparte,
+        monto: compromiso.monto,
+        fecha: compromiso.fecha,
+        ...(compromiso.vence ? { vence: compromiso.vence } : {}),
+        ...(compromiso.plan ? { plan: compromiso.plan } : {}),
+        ...(compromiso.precio_contado ? { precio_contado: compromiso.precio_contado } : {}),
+        ...(compromiso.categoria_id ? { categoria_id: compromiso.categoria_id } : {}),
+        ...(compromiso.cartera_id ? { cartera_id: compromiso.cartera_id } : {}),
+        ...(compromiso.nota ? { nota: compromiso.nota } : {}),
       });
     }
   }

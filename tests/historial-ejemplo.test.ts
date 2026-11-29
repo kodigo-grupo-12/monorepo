@@ -23,11 +23,11 @@ function historial(uid: string = UID, hoy: string = HOY) {
 }
 
 describe('generarHistorialEjemplo (puro)', () => {
-  it('dado el mismo uid y el mismo hoy devuelve exactamente lo mismo: 173 transacciones, 3 carteras e ids semilla en orden', () => {
+  it('dado el mismo uid y el mismo hoy devuelve exactamente lo mismo: 178 transacciones, 3 carteras e ids semilla en orden', () => {
     const primera = historial();
     const segunda = historial();
     expect(JSON.stringify(primera)).toBe(JSON.stringify(segunda));
-    expect(primera.transacciones.length).toBe(173);
+    expect(primera.transacciones.length).toBe(178);
     expect(primera.carteras.map((cartera) => cartera.nombre)).toEqual(['Efectivo', 'Banco', 'Tarjeta']);
     for (const cartera of primera.carteras) {
       expect(cartera.uid).toBe(UID);
@@ -91,9 +91,17 @@ describe('generarHistorialEjemplo (puro)', () => {
     const idsDeCarteras = new Set(historial().carteras.map((cartera) => cartera.id));
     for (const transaccion of transacciones) {
       expect(transaccion.monto).toBeGreaterThan(0);
-      expect(idsDeCategorias.has(transaccion.categoria_id)).toBe(true);
       expect(idsDeCarteras.has(transaccion.cartera_id)).toBe(true);
       expect(['gasto', 'ingreso']).toContain(transaccion.tipo);
+      // Del amarre de compromisos (spec #130): las amarradas neutrales
+      // (origen y abonos de prestamo) van sin categoria; el abono de la
+      // compra a cuotas y toda la historia normal caen en las 14.
+      if (transaccion.neutral) {
+        expect(transaccion.compromiso_id).toBeTruthy();
+        expect(transaccion.categoria_id).toBe('');
+      } else {
+        expect(idsDeCategorias.has(transaccion.categoria_id)).toBe(true);
+      }
     }
   });
 

@@ -89,7 +89,7 @@ describe('sembrarArranque (T015)', () => {
     expect((await carterasDe(dbA, UID_A)).size).toBe(1);
   });
 
-  it('cargar el ejemplo crea las 3 carteras y 173 transacciones con su uid, categorías de producción y sin fechas a futuro', async () => {
+  it('cargar el ejemplo crea las 3 carteras y 178 transacciones con su uid, categorías de producción y sin fechas a futuro', async () => {
     const dbA = sesion(UID_A);
     const ids = await idsDeCategoriasPorNombre(dbA);
 
@@ -107,7 +107,7 @@ describe('sembrarArranque (T015)', () => {
     }
 
     const transacciones = await transaccionesDe(dbA, UID_A);
-    expect(transacciones.size).toBe(173);
+    expect(transacciones.size).toBe(178);
     const idsDeCategorias = new Set(ids.values());
     const hoy = hoyEnElSalvador();
     for (let indice = 1; indice <= 173; indice += 1) {
@@ -125,7 +125,7 @@ describe('sembrarArranque (T015)', () => {
 
     expect(await sembrarArranque(dbA, UID_A, 'ejemplo')).toBe('ya-tenia-datos');
     expect(transaccionesDe.length).toBeDefined();
-    expect((await transaccionesDe(dbA, UID_A)).size).toBe(173);
+    expect((await transaccionesDe(dbA, UID_A)).size).toBe(178);
   });
 
   it('una persona que ya tiene una cartera, o una transacción, no recibe datos', async () => {
