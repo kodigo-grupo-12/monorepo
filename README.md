@@ -23,6 +23,36 @@
 
 [![Video promocional de Cuéntame (30 segundos)](https://raw.githubusercontent.com/kodigo-grupo-12/.github/main/Assets/video-promo/portada.png)](https://kodigo-grupo-12.github.io/documentacion/video-promo/)
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/kodigo-grupo-12/.github/main/Assets/macchiato.png" width="400" alt="Divider"/>
+</p>
+
+&nbsp;
+
+<p align="center">
+  Organización destinada a almacenar los repositorios y entregables del <strong>Grupo 12</strong><br/>
+  para el programa <strong>AI For Devs Jr. 5</strong> de <strong>Kodigo</strong>.<br/>
+  <em>Formamos talento tech en El Salvador y Latinoamérica</em>
+</p>
+
+<p align="center">
+  <strong>INSTRUCTOR</strong><br/>
+  Ing. Ronald Mejía
+</p>
+
+<p align="center">
+  <strong>INTEGRANTES</strong><br/>
+  Roberto Carlos Flores Quintanilla<br/>
+  Raúl Alfredo Hernández Miranda<br/>
+  Katherine Noemy Vega Arriaza<br/>
+  Kevin Geovani Hernandez Garcia
+</p>
+
+<p align="center">
+  <strong>FECHA DE ENTREGA</strong><br/>
+  Domingo, 29 de noviembre de 2026 — 23:59
+</p>
+
 ## Empezar
 
 Hace falta [mise](https://mise.jdx.dev/), `make` y un teléfono o navegador.
@@ -124,33 +154,3 @@ make/           recetas del Makefile (doctor, dev, mobile, quality)
 docs/           ADRs y guías para agentes
 GLOSSARY.md     glosario del dominio
 ```
-
-&nbsp;
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/kodigo-grupo-12/.github/main/Assets/macchiato.png" width="400" alt="Divider"/>
-</p>
-
-<p align="center">
-  Organización destinada a almacenar los repositorios y entregables del <strong>Grupo 12</strong><br/>
-  para el programa <strong>AI For Devs Jr. 5</strong> de <strong>Kodigo</strong>.<br/>
-  <em>Formamos talento tech en El Salvador y Latinoamérica</em>
-</p>
-
-<p align="center">
-  <strong>INSTRUCTOR</strong><br/>
-  Ing. Ronald Mejía
-</p>
-
-<p align="center">
-  <strong>INTEGRANTES</strong><br/>
-  Roberto Carlos Flores Quintanilla<br/>
-  Raúl Alfredo Hernández Miranda<br/>
-  Katherine Noemy Vega Arriaza<br/>
-  Kevin Geovani Hernandez Garcia
-</p>
-
-<p align="center">
-  <strong>FECHA DE ENTREGA</strong><br/>
-  Domingo, 29 de noviembre de 2026 — 23:59
-</p>
