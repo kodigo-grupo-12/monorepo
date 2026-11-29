@@ -91,12 +91,12 @@ function ejecutarLlamada(datos: DatosAgente, hoy: string, llamada: LlamadaHerram
       });
     }
     case 'diaConMasGasto': {
-      const fallo = idValido(argumentos.categoriaId ?? 'ok') ?? fechaValida('desde', argumentos.desde) ?? fechaValida('hasta', argumentos.hasta);
+      const fallo = idValido(argumentos.categoriaId == null ? undefined : argumentos.categoriaId) ?? fechaValida('desde', argumentos.desde) ?? fechaValida('hasta', argumentos.hasta);
       if (fallo) {
         return { error: fallo };
       }
       return diaConMasGasto(datos, {
-        categoriaId: argumentos.categoriaId as string | undefined,
+        categoriaId: (argumentos.categoriaId == null ? undefined : argumentos.categoriaId) as string | undefined,
         desde: argumentos.desde as string | undefined,
         hasta: argumentos.hasta as string | undefined,
       });
@@ -105,14 +105,14 @@ function ejecutarLlamada(datos: DatosAgente, hoy: string, llamada: LlamadaHerram
       if (argumentos.mes !== undefined && (typeof argumentos.mes !== 'string' || !FORMATO_MES.test(argumentos.mes))) {
         return { error: 'El mes debe tener forma AAAA-MM, por ejemplo 2026-11.' };
       }
-      const fallo = idValido(argumentos.categoriaId ?? 'ok');
+      const fallo = idValido(argumentos.categoriaId == null ? undefined : argumentos.categoriaId);
       if (fallo) {
         return { error: fallo };
       }
       try {
         return gastoDelMes(datos, {
           mes: argumentos.mes as string | undefined,
-          categoriaId: argumentos.categoriaId as string | undefined,
+          categoriaId: (argumentos.categoriaId == null ? undefined : argumentos.categoriaId) as string | undefined,
         });
       } catch (error) {
         return { error: (error as Error).message };
