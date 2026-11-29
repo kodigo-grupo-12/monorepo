@@ -796,7 +796,7 @@ export function ModalAgregarTransaccion({ visible, alCerrar, transaccion, compro
                 <Text style={[estilos.badgeTexto, { color: paleta.texto }]}>USD</Text>
               </View>
               <TextInput
-                style={[estilos.montoEntrada, { color: paleta.verdeMonto }]}
+                style={[estilos.montoEntrada, { color: tipo === 'gasto' ? paleta.rojoMonto : paleta.azulMonto }]}
                 value={montoTexto}
                 onChangeText={alCambiarMonto}
                 keyboardType="decimal-pad"

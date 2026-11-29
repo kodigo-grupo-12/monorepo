@@ -1,6 +1,7 @@
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { formatoSaldo as saldoTexto } from '../datos/dinero';
 import { paleta } from '../tema/colores';
 import type { Cartera } from '../datos/carteras';
 import type { Transaccion } from '../datos/transacciones';
@@ -50,7 +51,6 @@ export function SelectorCartera({
     (total, transaccion) => total + (transaccion.tipo === 'ingreso' ? transaccion.monto : -transaccion.monto),
     0,
   );
-  const saldoTexto = (saldo: number): string => `${saldo < 0 ? '-' : ''}$ ${Math.abs(saldo).toFixed(2)}`;
 
   return (
     <Modal visible={visible} statusBarTranslucent>
