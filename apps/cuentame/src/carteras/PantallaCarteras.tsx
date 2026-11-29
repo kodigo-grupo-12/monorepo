@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCarteras } from '../datos/useCarteras';
 import type { Cartera } from '../datos/carteras';
 import { useTransacciones } from '../datos/useTransacciones';
+import { formatoSaldo as saldoTexto } from '../datos/dinero';
 import { paleta } from '../tema/colores';
 import { IconoCartera } from './IconoCartera';
 
@@ -31,10 +32,6 @@ export function PantallaCarteras() {
       0,
     );
 
-  function saldoTexto(saldo: number): string {
-    const cifra = Math.abs(saldo).toFixed(2);
-    return saldo < 0 ? `-$${cifra}` : `$${cifra}`;
-  }
 
   return (
     <View style={[estilos.raiz, { backgroundColor: paleta.fondo, paddingTop: margenes.top }]}>

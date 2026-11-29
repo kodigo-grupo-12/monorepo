@@ -15,6 +15,7 @@ import {
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { formatoSaldo } from '../datos/dinero';
 import { paleta } from '../tema/colores';
 import { useTransacciones } from '../datos/useTransacciones';
 import { useCategorias } from '../datos/useCategorias';
@@ -319,7 +320,7 @@ export function PantallaInicio() {
   }
 
   const saldoTexto = (monto: number): string =>
-    montosVisibles ? `$ ${monto < 0 ? '-' : ''}${Math.abs(monto).toFixed(2)}` : MONTOS_OCULTOS;
+    montosVisibles ? formatoSaldo(monto) : MONTOS_OCULTOS;
 
   const { ajustes } = useAjustes();
 
@@ -1108,6 +1109,7 @@ const estilos = StyleSheet.create({
     fontSize: 17,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
+    marginLeft: 8,
   },
   barraGastoPista: {
     height: 4,
